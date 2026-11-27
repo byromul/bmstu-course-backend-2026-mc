@@ -1,0 +1,76 @@
+[
+  {
+    "model": "quest.scene",
+    "pk": "start",
+    "fields": {
+      "text": "Вы у входа."
+    }
+  },
+  {
+    "model": "quest.scene",
+    "pk": "tower",
+    "fields": {
+      "text": "Вы поднялись к сигнальному огню."
+    }
+  },
+  {
+    "model": "quest.scene",
+    "pk": "rescue",
+    "fields": {
+      "text": "На огонь пришла помощь."
+    }
+  },
+  {
+    "model": "quest.scene",
+    "pk": "forest",
+    "fields": {
+      "text": "Вы вышли к лесникам."
+    }
+  },
+  {
+    "model": "quest.transition",
+    "pk": 1,
+    "fields": {
+      "source": "start",
+      "target": "forest",
+      "number": 2,
+      "label": "Свернуть на тропу"
+    }
+  },
+  {
+    "model": "quest.transition",
+    "pk": 2,
+    "fields": {
+      "source": "start",
+      "target": "tower",
+      "number": 1,
+      "label": "Открыть дверь"
+    }
+  },
+  {
+    "model": "quest.transition",
+    "pk": 3,
+    "fields": {
+      "source": "tower",
+      "target": "rescue",
+      "number": 1,
+      "label": "Зажечь огонь"
+    }
+  },
+  {
+    "model": "quest.asciiimage",
+    "pk": 1,
+    "fields": {
+      "scene": "start",
+      "text": "  /\\\n /__\\\n |  |"
+    }
+  },
+  {
+    "model": "quest.asciiimage",
+    "pk": 2,
+    "fields": {
+      "scene": "forest",
+      "text": "  *\n ***"
+    }
+  }
+]
