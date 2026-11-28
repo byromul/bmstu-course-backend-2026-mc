@@ -1,0 +1,308 @@
+openapi: 3.1.1
+info:
+  title: API текстового квеста
+  version: 1.0.0
+servers:
+- url: http://127.0.0.1:8000
+  description: Локальный сервер Django или опубликованный порт Podman
+paths:
+  /api/v1/players/:
+    post:
+      operationId: registerPlayer
+      requestBody:
+        content:
+          application/json:
+            example:
+              name: Лина
+            schema:
+              properties:
+                name:
+                  $ref: '#/components/schemas/PlayerName'
+              required:
+              - name
+              type: object
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              example:
+                access_code: '01234567'
+                scene:
+                  actions:
+                  - label: Открыть дверь
+                    number: 1
+                  - label: Свернуть на тропу
+                    number: 2
+                  ascii_image: null
+                  finished: false
+                  id: start
+                  text: Вы у входа.
+                token: example-registration-token-for-documentation
+              schema:
+                properties:
+                  access_code:
+                    $ref: '#/components/schemas/AccessCode'
+                  scene:
+                    $ref: '#/components/schemas/Scene'
+                  token:
+                    $ref: '#/components/schemas/Token'
+                required:
+                - access_code
+                - token
+                - scene
+                type: object
+          description: Игрок зарегистрирован. Код доступа выдаётся при регистрации.
+        '400':
+          $ref: '#/components/responses/invalid_request'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '409':
+          $ref: '#/components/responses/name_taken'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+        '503':
+          $ref: '#/components/responses/scenario_unavailable'
+      summary: Зарегистрировать игрока
+  /api/v1/preview/:
+    get:
+      description: В первой итерации возвращается пробная сцена.
+      operationId: preview
+      responses:
+        '200':
+          $ref: '#/components/responses/SceneResponse'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '503':
+          $ref: '#/components/responses/scenario_unavailable'
+      summary: Посмотреть стартовую сцену
+  /api/v1/sessions/:
+    post:
+      operationId: resumeGame
+      requestBody:
+        content:
+          application/json:
+            example:
+              access_code: '01234567'
+              name: Лина
+            schema:
+              properties:
+                access_code:
+                  $ref: '#/components/schemas/AccessCode'
+                name:
+                  $ref: '#/components/schemas/PlayerName'
+              required:
+              - name
+              - access_code
+              type: object
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                scene:
+                  actions:
+                  - label: Зажечь огонь
+                    number: 1
+                  ascii_image: null
+                  finished: false
+                  id: tower
+                  text: Вы поднялись к сигнальному огню.
+                token: example-resume-token-for-documentation
+              schema:
+                properties:
+                  scene:
+                    $ref: '#/components/schemas/Scene'
+                  token:
+                    $ref: '#/components/schemas/Token'
+                required:
+                - token
+                - scene
+                type: object
+          description: Выдан новый токен, прежний отозван. Сцена берётся из сохранённого прогресса.
+        '400':
+          $ref: '#/components/responses/invalid_request'
+        '403':
+          $ref: '#/components/responses/invalid_credentials'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      summary: Продолжить по имени и коду доступа
+components:
+  responses:
+    SceneResponse:
+      description: Сцена получена.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SceneEnvelope'
+          example:
+            scene:
+              id: start
+              text: Вы у входа.
+              ascii_image: null
+              actions:
+              - number: 1
+                label: Открыть дверь
+              - number: 2
+                label: Свернуть на тропу
+              finished: false
+    invalid_credentials:
+      description: Имя или код не прошли проверку.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: invalid_credentials
+            message: Проверьте имя и код доступа.
+    invalid_request:
+      description: Тело запроса не соответствует контракту.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: invalid_request
+            message: Проверьте поля запроса.
+    method_not_allowed:
+      description: Метод не поддерживается на этом адресе.
+      headers:
+        Allow:
+          required: true
+          schema:
+            type: string
+            enum:
+            - GET
+            - POST
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: method_not_allowed
+            message: Используйте метод из заголовка Allow.
+    name_taken:
+      description: Для указанного имени требуется код доступа.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: name_taken
+            message: Введите код доступа.
+    scenario_unavailable:
+      description: Стартовая сцена отсутствует.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: scenario_unavailable
+            message: Сценарий пока недоступен.
+    unsupported_media_type:
+      description: Тело запроса должно быть JSON.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: unsupported_media_type
+            message: Передайте Content-Type application/json.
+  schemas:
+    AccessCode:
+      type: string
+      description: Строка из восьми цифр, в том числе с ведущим нулём.
+      pattern: ^[0-9]{8}$
+    Action:
+      type: object
+      required:
+      - number
+      - label
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Стабильный код для ветвления в клиенте.
+          enum:
+          - invalid_request
+          - invalid_action
+          - invalid_token
+          - invalid_credentials
+          - method_not_allowed
+          - name_taken
+          - stale_scene
+          - unsupported_media_type
+          - scenario_unavailable
+        message:
+          type: string
+          description: Сообщение для человека.
+    PlayerName:
+      type: string
+      minLength: 1
+      description: После удаления внешних пробелов имя содержит от 1 до 40 символов. Регистр учитывается.
+      not:
+        pattern: ^\s*0\s*$
+    Scene:
+      type: object
+      required:
+      - id
+      - text
+      - ascii_image
+      - actions
+      - finished
+      properties:
+        id:
+          type: string
+          minLength: 1
+        text:
+          type: string
+        ascii_image:
+          type:
+          - string
+          - 'null'
+          description: Многострочная картинка с сохранёнными отступами или null.
+        actions:
+          type: array
+          description: Доступные действия по возрастанию номера.
+          items:
+            $ref: '#/components/schemas/Action'
+        finished:
+          type: boolean
+          description: Истинно, когда список действий пуст.
+      if:
+        properties:
+          actions:
+            maxItems: 0
+      then:
+        properties:
+          finished:
+            const: true
+      else:
+        properties:
+          finished:
+            const: false
+    SceneEnvelope:
+      type: object
+      required:
+      - scene
+      properties:
+        scene:
+          $ref: '#/components/schemas/Scene'
+    Token:
+      type: string
+      minLength: 1
+      description: Случайный токен сессии. Для защищённых операций передаётся как Bearer.

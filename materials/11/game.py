@@ -9,7 +9,7 @@ def show_scene(scene):
     if scene["ascii_image"] is not None:
         print(scene["ascii_image"])
     for action in scene["actions"]:
-        print(f'{action["number"]}. {action["label"]}')
+        print(f"{action['number']}. {action['label']}")
 
 
 with urlopen("http://127.0.0.1:8000/api/v1/preview/", timeout=5) as response:

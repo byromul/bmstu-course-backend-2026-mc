@@ -6,7 +6,7 @@
 
 ## Цель и критерии
 
-**Вход.** Рабочий результат шага «[Сделать скилл ревью и локального коммита](16-review-skill.md)».
+**Вход.** Рабочий результат шага «[Настроить Ruff и сделать скилл ревью](16-review-skill.md)».
 
 **История.** [US-11 из бэклога](03-sdlc-sdd.md#бэклог-user-stories).
 
@@ -14,9 +14,19 @@
 
 ## Сделайте вручную
 
+Откройте файлы из правой колонки и перенесите содержимое целиком по путям слева. Пути указаны от корня вашего проекта.
+
+| Путь в вашем проекте | Полное содержимое файла |
+| --- | --- |
+| `config/settings.py` | [Открыть settings.py](../materials/17/config/settings.py) |
+| `game.py` | [Открыть game.py](../materials/17/game.py) |
+| `.containerignore` | [Открыть .containerignore](../materials/17/.containerignore) |
+| `Dockerfile.server` | [Открыть Dockerfile.server](../materials/17/Dockerfile.server) |
+| `Dockerfile.client` | [Открыть Dockerfile.client](../materials/17/Dockerfile.client) |
+
 - Образ содержит файлы и инструкции для запуска. Контейнер — запущенный экземпляр образа. Bind mount даёт контейнеру доступ к реальному каталогу на хосте.
 - Проверьте Podman через `podman info`. На macOS и Windows Podman запускает Linux-контейнеры в виртуальной машине. Если машины ещё нет, создайте её через `podman machine init` и запустите через `podman machine start`. Вариант команд ниже рассчитан на Bash и Zsh. В виртуальной машине каталог проекта должен быть доступен для подключения. На macOS держите проект в домашнем каталоге, который Podman Machine обычно подключает по умолчанию.
-- В настройках Django берите путь базы из переменной `QUEST_DB_PATH`, по умолчанию используя `BASE_DIR / "data" / "db.sqlite3"`. В `ALLOWED_HOSTS` добавьте `quest-server`, `127.0.0.1` и `localhost`. В клиенте берите базовый URL из переменной `QUEST_API_URL`, по умолчанию оставляя `http://127.0.0.1:8000`. Значения переменных читает `os.environ.get` из стандартного модуля `os`.
+- Сравните новые файлы с предыдущими. В `config/settings.py` переменная `QUEST_DB_PATH` задаёт путь к базе. Без неё Django использует `BASE_DIR / "data" / "db.sqlite3"`. `ALLOWED_HOSTS` теперь включает `quest-server`, чтобы принимать запросы из сети Podman. В `game.py` переменная `QUEST_API_URL` задаёт адрес Django с прежним локальным адресом по умолчанию. Значения читает `os.environ.get` из модуля `os`.
 - Создайте два файла в корне. `FROM` задаёт базовый образ, `WORKDIR` задаёт рабочий каталог внутри образа, `COPY` копирует файлы из проекта, `RUN` выполняет команду при сборке, а `CMD` задаёт команду при запуске. Перед сборкой в `requirements.txt` должен быть зафиксированный патч Django. Флаг `-r` читает зависимости из файла, а `--no-cache-dir` отключает кэш pip внутри образа.
 
 `Dockerfile.server`
@@ -57,7 +67,12 @@ mkdir -p data
 podman run --rm -v "$PWD/data:/data" -e QUEST_DB_PATH=/data/db.sqlite3 quest-server python manage.py migrate
 ```
 
-- Для новой пустой базы повторите команду с `python manage.py loaddata quest` вместо `migrate`. Для базы, в которой уже есть квест, переходите к запуску.
+- Для новой базы выполните команду ниже и ожидайте `Installed 9 object(s) from 1 fixture(s)`. С базой из предыдущих шагов переходите прямо к запуску.
+
+```bash
+podman run --rm -v "$PWD/data:/data" -e QUEST_DB_PATH=/data/db.sqlite3 quest-server python manage.py loaddata quest
+```
+
 - Запустите сервер и клиент. `-d` оставляет сервер в фоне, `--name` задаёт имя контейнера, `--network` подключает его к общей сети. `-p` сопоставляет адрес и порт хоста с портом контейнера. `-it` оставляет клиенту ввод и терминал для игры.
 
 ```bash
@@ -71,9 +86,10 @@ podman run --rm -it --network quest-net -e QUEST_API_URL=http://quest-server:800
 
 ## Проверьте, покажите и сохраните
 
-1. С хоста запросите `curl -sS http://127.0.0.1:8000/api/v1/preview/ | jq .`. Проверьте ответ и откройте `data/db.sqlite3` командой `sqlite3`.
-2. Зарегистрируйтесь в клиенте, сохраните выданный код, сделайте ход и выйдите по `0`. Остановите сервер через `podman stop quest-server`, удалите остановленный контейнер через `podman rm quest-server` и повторите команду запуска сервера. `stop` завершает контейнер, а `rm` удаляет его экземпляр. Запустите клиент и введите имя и код. Сверьте сцену с той, на которой вышли.
-3. Откройте diff, выполните тесты, сохраните Dockerfile и настройки в Git. Запишите результат контрольного прохода в задаче.
+1. С хоста запросите `curl -sS http://127.0.0.1:8000/api/v1/preview/ | jq .scene.id`. Ожидайте `"start"`.
+2. Для US-11 войдите в клиент под новым именем `Мира-17`, сохраните выданный код и введите `1`, затем `0`. На хосте откройте `sqlite3 data/db.sqlite3` и выполните `SELECT name, current_scene_id FROM quest_player WHERE name = 'Мира-17';`. Ожидайте `Мира-17|tower`. Закройте SQLite через `.quit`.
+3. Выполните `podman stop quest-server` и `podman rm quest-server`. `stop` завершает сервер, а `rm` удаляет остановленный контейнер. Повторите команду запуска сервера, затем клиента. Введите имя `Мира-17` и сохранённый код. Ожидайте `Вы поднялись к сигнальному огню.`.
+4. Выполните на хосте `python manage.py test`, `ruff check .` и `ruff format --check .`. Сохраните Dockerfile, `.containerignore` и настройки в Git. Отметьте US-11 после проверки сохранённой сцены. При необходимости соберите [контрольную точку 17](../materials/checkpoints.md).
 
 ## Самопроверка
 
@@ -93,5 +109,6 @@ podman run --rm -it --network quest-net -e QUEST_API_URL=http://quest-server:800
 - Публикация портов и подключение каталога. [Запуск контейнера и bind mount](https://docs.podman.io/en/latest/markdown/podman-run.1.html)
 - Создание сети и разрешение имён. [Сеть Podman](https://docs.podman.io/en/latest/markdown/podman-network-create.1.html)
 - Подготовка машины на macOS и Windows. [Podman Machine](https://docs.podman.io/en/latest/markdown/podman-machine.1.html)
+- Установка Podman для своего компьютера. [Инструкция установки](https://podman.io/docs/installation)
 
 Дальше → [Оглавление курса](../README.md).

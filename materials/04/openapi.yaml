@@ -1,0 +1,131 @@
+openapi: 3.1.1
+info:
+  title: API текстового квеста
+  version: 1.0.0
+servers:
+- url: http://127.0.0.1:8000
+  description: Локальный сервер Django или опубликованный порт Podman
+paths:
+  /api/v1/preview/:
+    get:
+      description: В первой итерации возвращается пробная сцена.
+      operationId: preview
+      responses:
+        '200':
+          $ref: '#/components/responses/SceneResponse'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+      summary: Посмотреть стартовую сцену
+components:
+  responses:
+    SceneResponse:
+      description: Сцена получена.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SceneEnvelope'
+          example:
+            scene:
+              id: start
+              text: Вы у входа.
+              ascii_image: null
+              actions: []
+              finished: true
+    method_not_allowed:
+      description: Метод не поддерживается на этом адресе.
+      headers:
+        Allow:
+          required: true
+          schema:
+            type: string
+            enum:
+            - GET
+            - POST
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: method_not_allowed
+            message: Используйте метод из заголовка Allow.
+  schemas:
+    Action:
+      type: object
+      required:
+      - number
+      - label
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        label:
+          type: string
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Стабильный код для ветвления в клиенте.
+          enum:
+          - invalid_request
+          - invalid_action
+          - invalid_token
+          - invalid_credentials
+          - method_not_allowed
+          - name_taken
+          - stale_scene
+          - unsupported_media_type
+          - scenario_unavailable
+        message:
+          type: string
+          description: Сообщение для человека.
+    Scene:
+      type: object
+      required:
+      - id
+      - text
+      - ascii_image
+      - actions
+      - finished
+      properties:
+        id:
+          type: string
+          minLength: 1
+        text:
+          type: string
+        ascii_image:
+          type:
+          - string
+          - 'null'
+          description: Многострочная картинка с сохранёнными отступами или null.
+        actions:
+          type: array
+          description: Доступные действия по возрастанию номера.
+          items:
+            $ref: '#/components/schemas/Action'
+        finished:
+          type: boolean
+          description: Истинно, когда список действий пуст.
+      if:
+        properties:
+          actions:
+            maxItems: 0
+      then:
+        properties:
+          finished:
+            const: true
+      else:
+        properties:
+          finished:
+            const: false
+    SceneEnvelope:
+      type: object
+      required:
+      - scene
+      properties:
+        scene:
+          $ref: '#/components/schemas/Scene'
