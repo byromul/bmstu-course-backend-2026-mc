@@ -2,7 +2,13 @@
 
 ## Начните с Git
 
-Выполните `git status` и проверьте коммит с моделями и миграцией. В `data/db.sqlite3` должны быть таблицы сценария.
+В каталоге проекта проверьте состояние Git.
+
+```bash
+git status
+```
+
+В `data/db.sqlite3` должны быть таблицы сценария.
 
 ## Цель и критерии
 
@@ -22,15 +28,75 @@
 | `quest/fixtures/quest.json` | [Открыть quest.json](../materials/10/quest/fixtures/quest.json) |
 
 1. В `quest/admin.py` найдите регистрацию трёх моделей через `admin.site.register`. Регистрация добавляет их в список для управления через Django Admin.
-2. В `quest/fixtures/quest.json` находятся записи для загрузки в базу. В файле `model` обозначает модель, `pk` — идентификатор строки, `fields` — значения. На пустой базе выполните `python manage.py loaddata quest`. `loaddata` импортирует данные, а `quest` задаёт имя набора. Ожидайте `Installed 9 object(s) from 1 fixture(s)`.
-3. Выполните `python manage.py createsuperuser` и ответьте на вопросы о входе администратора. Команда создаёт учётную запись админки.
-4. Запустите Django в первом окне и откройте `http://127.0.0.1:8000/admin/`. Войдите под созданной учётной записью. В списке сцен выберите `start`, замените текст на `Вход открыт.` и нажмите «Сохранить».
+2. В `quest/fixtures/quest.json` находятся записи для загрузки в базу.
+
+   - `model` обозначает модель.
+   - `pk` задаёт идентификатор строки.
+   - `fields` содержит значения полей.
+
+   Загрузите данные в пустую базу. `loaddata` импортирует данные, а `quest` задаёт имя набора.
+
+   ```bash
+   python manage.py loaddata quest
+   ```
+
+   Ожидайте `Installed 9 object(s) from 1 fixture(s)`.
+3. Создайте учётную запись админки. После запуска команды ответьте на вопросы об имени и пароле.
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+4. Если Django ещё не работает, запустите его в первом окне.
+
+   ```bash
+   python manage.py runserver
+   ```
+
+   Откройте в браузере `http://127.0.0.1:8000/admin/`. Войдите под созданной учётной записью. В списке сцен выберите `start`, замените текст на `Вход открыт.` и нажмите «Сохранить».
 5. Сохраните в Git код и fixture. Рабочая база с правкой остаётся в `data/`.
 
 ## Проверьте, покажите и сохраните
 
-- Для первой части US-03 откройте `sqlite3 data/db.sqlite3`, выполните `SELECT id, text FROM quest_scene WHERE id = 'start';` и ожидайте `start|Вход открыт.`. Выйдите через `.quit`.
-- Для сверки с Django выполните `python manage.py shell`. Команда открывает Python с настройками проекта. Введите `from quest.models import Scene` и `print(Scene.objects.get(pk="start").text)`. `get` выбирает одну запись по ключу `pk`. Ожидайте `Вход открыт.`. Выйдите через `exit()`.
+- Для первой части US-03 откройте базу в SQLite.
+
+  ```bash
+  sqlite3 data/db.sqlite3
+  ```
+
+  Прочитайте изменённый текст.
+
+  ```sql
+  SELECT id, text FROM quest_scene WHERE id = 'start';
+  ```
+
+  Ожидайте `start|Вход открыт.` и выйдите из SQLite.
+
+  ```text
+  .quit
+  ```
+- Для сверки откройте интерактивный Python с настройками Django.
+
+  ```bash
+  python manage.py shell
+  ```
+
+  Импортируйте модель сцены.
+
+  ```python
+  from quest.models import Scene
+  ```
+
+  Прочитайте текст старта. Метод `get` выбирает запись по ключу `pk`.
+
+  ```python
+  print(Scene.objects.get(pk="start").text)
+  ```
+
+  Ожидайте `Вход открыт.` и выйдите из Python.
+
+  ```python
+  exit()
+  ```
 - Проверку следующего HTTP-запроса по US-03 выполните сразу в шаге 12 из списка README, когда просмотр начнёт читать базу.
 - Сохраните код и файл данных для загрузки квеста.
 

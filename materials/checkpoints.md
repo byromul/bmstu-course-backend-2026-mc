@@ -7,18 +7,55 @@
 
    ```bash
    python materials/checkpoint.py 07 ../quest-step-07
+   ```
+
+   ```bash
    python materials/checkpoint.py 11 ../quest-step-11
+   ```
+
+   ```bash
    python materials/checkpoint.py 15 ../quest-step-15
+   ```
+
+   ```bash
    python materials/checkpoint.py 17 ../quest-step-17
    ```
 
-3. Перейдите в выбранный каталог в обоих окнах. Например, выполните `cd ../quest-step-15`. Команда `cd` меняет текущий каталог. Если вы восстанавливаете игру для дальнейшей разработки, создайте в нём свой репозиторий по [шагу Git](../lessons/00-git.md) и сохраните исходный рабочий коммит.
-4. Для точки **07** запустите `python manage.py runserver` в первом окне и `python game.py` во втором. Клиент должен вывести `Вы у входа.`. Тесты выполняются командой `python manage.py test`.
-5. Для точек **11**, **15** и **17** выполните команды ниже в выбранном каталоге. При загрузке ожидайте `Installed 9 object(s) from 1 fixture(s)`. В первом окне запустите Django, во втором — `python game.py`. В точке 11 клиент сразу покажет сцену с меню. В точках 15 и 17 клиент сначала спросит имя.
+3. Перейдите в выбранный каталог в обоих окнах. Команда `cd` меняет текущий каталог. Для точки 15 путь выглядит так:
+
+   ```bash
+   cd ../quest-step-15
+   ```
+
+   Если восстанавливаете игру для дальнейшей разработки, создайте репозиторий по [шагу Git](../lessons/00-git.md) и сохраните исходный рабочий коммит.
+4. Для точки **07** запустите Django в первом окне.
+
+   ```bash
+   python manage.py runserver
+   ```
+
+   Запустите клиент во втором окне. Он должен вывести `Вы у входа.`.
+
+   ```bash
+   python game.py
+   ```
+
+   Затем запустите тесты.
+
+   ```bash
+   python manage.py test
+   ```
+5. Для точек **11**, **15** и **17** выполните команды ниже в выбранном каталоге. При загрузке набора данных ожидайте `Installed 9 object(s) from 1 fixture(s)`. После подготовки базы запустите Django и клиент в двух окнах теми же командами, что и для точки 07. В точке 11 клиент сразу покажет сцену с меню. В точках 15 и 17 клиент сначала спросит имя.
 
    ```bash
    python manage.py migrate
+   ```
+
+   ```bash
    python manage.py loaddata quest
+   ```
+
+   ```bash
    python manage.py test
    ```
 
@@ -26,7 +63,16 @@
 
    ```bash
    python -m pip install -r requirements-dev.txt
+   ```
+
+   ```bash
    ruff format .
+   ```
+
+   ```bash
    ruff check .
+   ```
+
+   ```bash
    ruff format --check .
    ```
